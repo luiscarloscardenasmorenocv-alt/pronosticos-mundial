@@ -6,19 +6,45 @@ const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
   const navigate = useNavigate();
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    setIsLoggingIn(true);
+    setIsLoading(true);
+    setError(null);
 
-    // In a real app, integrate with the backend auth route here
-    localStorage.setItem('userName', 'Jugador Estrella'); // simulated name
+    try {
+      const API_URL = import.meta.env.VITE_API_URL || 'https://pronosticos-backend.onrender.com';
+      const response = await fetch(`${API_URL}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      
+      const data = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(data.message || 'Credenciales inválidas');
+      }
+      
+      // Success
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('userName', data.name);
+      localStorage.setItem('userRole', data.role);
+      
+      setIsLoggingIn(true);
 
-    // Wait for cinematic animation to finish before navigating
-    setTimeout(() => {
-      navigate('/dashboard');
-    }, 1500);
+      // Wait for cinematic animation to finish before navigating
+      setTimeout(() => {
+        navigate('/dashboard');
+      }, 1500);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -57,6 +83,12 @@ const Login = () => {
                 <p className="text-gray-300 font-medium">Inicia sesión y predice la próxima copa</p>
               </div>
 
+              {error && (
+                <div className="bg-red-500/20 border border-red-500/50 text-red-200 text-sm p-3 rounded-xl mb-6 text-center">
+                  {error}
+                </div>
+              )}
+
               <form onSubmit={handleLogin} className="space-y-6">
                 <div>
                   <label className="block text-sm font-bold text-gray-300 mb-2">Correo Electrónico</label>
@@ -84,10 +116,11 @@ const Login = () => {
                 <button
                   id="login-btn"
                   type="submit"
-                  className="w-full py-4 text-lg bg-gradient-to-r from-mundialGreen to-[#006020] text-white font-black rounded-xl shadow-[0_0_20px_rgba(0,133,63,0.4)] hover:shadow-[0_0_40px_rgba(0,133,63,0.8)] hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 flex items-center justify-center gap-2 group"
+                  disabled={isLoading}
+                  className="w-full py-4 text-lg bg-gradient-to-r from-mundialGreen to-[#006020] text-white font-black rounded-xl shadow-[0_0_20px_rgba(0,133,63,0.4)] hover:shadow-[0_0_40px_rgba(0,133,63,0.8)] hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 flex items-center justify-center gap-2 group disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
                 >
-                  Entrar a la Cancha
-                  <span className="group-hover:translate-x-1 transition-transform">⚽</span>
+                  {isLoading ? 'Comprobando...' : 'Entrar a la Cancha'}
+                  {!isLoading && <span className="group-hover:translate-x-1 transition-transform">⚽</span>}
                 </button>
               </form>
 

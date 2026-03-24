@@ -6,12 +6,36 @@ const Register = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [error, setError] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
 
-  const handleRegister = (e) => {
+  const handleRegister = async (e) => {
     e.preventDefault();
-    console.log('Registering:', { name, email });
-    navigate('/login');
+    setIsLoading(true);
+    setError(null);
+    
+    try {
+      const API_URL = import.meta.env.VITE_API_URL || 'https://pronosticos-backend.onrender.com';
+      const response = await fetch(`${API_URL}/api/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password }),
+      });
+      
+      const data = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(data.message || 'Error al crear la cuenta');
+      }
+      
+      // Navigate to login after successful registration
+      navigate('/login');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -27,6 +51,12 @@ const Register = () => {
 
         <h2 className="text-3xl font-extrabold text-white mb-2 text-center">Únete a la afición</h2>
         <p className="text-gray-300 text-center mb-8">Crea tu cuenta para participar en el Mundial 2026.</p>
+
+        {error && (
+          <div className="bg-red-500/20 border border-red-500/50 text-red-200 text-sm p-3 rounded-xl mb-6 text-center">
+            {error}
+          </div>
+        )}
 
         <form onSubmit={handleRegister} className="space-y-4">
           <div>
@@ -65,9 +95,10 @@ const Register = () => {
 
           <button
             type="submit"
-            className="w-full py-3 px-4 mt-4 bg-mundialGold text-mundialBlue hover:bg-yellow-400 font-bold rounded-xl shadow-lg hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+            disabled={isLoading}
+            className="w-full py-3 px-4 mt-4 bg-mundialGold text-mundialBlue hover:bg-yellow-400 font-bold rounded-xl shadow-lg hover:shadow-xl hover:-translate-y-1 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Crear Cuenta
+            {isLoading ? 'Creando cuenta...' : 'Crear Cuenta'}
           </button>
         </form>
 
