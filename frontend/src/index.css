@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+@theme {
+  --color-mundialBlue: #0A1A44;
+  --color-mundialGold: #D4AF37;
+  --color-mundialGreen: #00853F;
+  --color-mundialRed: #E4002B;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-mundialBlue);
+    color: white;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+}
